@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أداة استخراج العملاء المحتملين</title>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --success-color: #16a34a;
+            --warning-color: #ca8a04;
+            --danger-color: #dc2626;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-color: #1e293b;
+            --border-color: #e2e8f0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary-color), #1d4ed8);
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .status-bar {
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            border-right: 4px solid var(--primary-color);
+        }
+
+        .status-running {
+            border-right-color: var(--warning-color);
+        }
+
+        .status-success {
+            border-right-color: var(--success-color);
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background-color: var(--border-color);
+            border-radius: 4px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), #3b82f6);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .card h2 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+
+        .btn:hover {
+            background-color: #1d4ed8;
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            background-color: #94a3b8;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-export {
+            background-color: var(--success-color);
+        }
+
+        .btn-export:hover {
+            background-color: #15803d;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: right;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background-color: #f1f5f9;
+            color: var(--text-color);
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background-color: #dcfce7;
+            color: var(--success-color);
+        }
+
+        .badge-warning {
+            background-color: #fef9c3;
+            color: var(--warning-color);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #64748b;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            flex: 1;
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .stat-label {
+            color: #64748b;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 768px) {
+            .stats {
+                flex-direction: column;
+            }
+            
+            table {
+                font-size: 0.9em;
+            }
+            
+            th, td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎯 أداة استخراج العملاء المحتملين</h1>
+            <p>استخراج بيانات احترافية من LinkedIn بسهولة وكفاءة</p>
+        </header>
+
+        <!-- شريط الحالة -->
+        <div class="status-bar {% if status.running %}status-running{% elif 'اكتملت' in status.message %}status-success{% endif %}">
+            <strong>الحالة:</strong> {{ status.message }}
+            {% if status.running or status.progress > 0 %}
+            <div class="progress-container">
+                <div class="progress-bar" style="width: {{ status.progress }}%"></div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- الإحصائيات -->
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number">{{ total_count }}</div>
+                <div class="stat-label">إجمالي العملاء المحتملين</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ leads|length }}</div>
+                <div class="stat-label">آخر 100 سجل</div>
+            </div>
+        </div>
+
+        <!-- نموذج البحث -->
+        <div class="card">
+            <h2>🔍 بحث جديد</h2>
+            <form action="/trigger_search/" method="post" id="searchForm">
+                <div class="form-group">
+                    <label for="keywords">الكلمات المفتاحية *</label>
+                    <input type="text" id="keywords" name="keywords" placeholder="مثال: مهندس برمجيات، مدير تسويق..." required>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                    <div class="form-group">
+                        <label for="location">الموقع الجغرافي</label>
+                        <input type="text" id="location" name="location" placeholder="مثال: الرياض، دبي...">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="industry">الصناعة</label>
+                        <input type="text" id="industry" name="industry" placeholder="مثال: تقنية المعلومات، الصحة...">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="title">المسمى الوظيفي</label>
+                        <input type="text" id="title" name="title" placeholder="مثال: مدير، رئيس...">
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn" {% if status.running %}disabled{% endif %}>
+                    🚀 بدء البحث
+                </button>
+            </form>
+        </div>
+
+        <!-- جدول النتائج -->
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2>📋 العملاء المحتملون</h2>
+                <a href="/export/csv" class="btn btn-export">📥 تصدير CSV</a>
+            </div>
+
+            {% if leads %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>الاسم</th>
+                        <th>الوظيفة</th>
+                        <th>الشركة</th>
+                        <th>الموقع</th>
+                        <th>البريد الإلكتروني</th>
+                        <th>الرابط</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for lead in leads %}
+                    <tr>
+                        <td>{{ lead.name or 'N/A' }}</td>
+                        <td>{{ lead.title or 'N/A' }}</td>
+                        <td>{{ lead.company or 'N/A' }}</td>
+                        <td>{{ lead.location or 'N/A' }}</td>
+                        <td>
+                            {% if lead.email and lead.email != 'N/A' %}
+                            <span class="badge badge-success">{{ lead.email }}</span>
+                            {% else %}
+                            <span style="color: #94a3b8;">غير متوفر</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ lead.url }}" target="_blank" style="color: var(--primary-color); text-decoration: none;">
+                                🔗 عرض الملف
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="empty-state">
+                <p>📭 لا توجد بيانات حتى الآن</p>
+                <p>ابدأ بحثًا جديدًا لاستخراج العملاء المحتملين</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        // تحديث تلقائي للحالة كل 3 ثواني
+        setInterval(function() {
+            fetch('/status')
+                .then(response => response.json())
+                .then(data => {
+                    location.reload();
+                })
+                .catch(error => console.error('Error:', error));
+        }, 3000);
+
+        // تعطيل الزر أثناء الإرسال
+        document.getElementById('searchForm').addEventListener('submit', function() {
+            const submitBtn = this.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
+            submitBtn.textContent = '⏳ جاري المعالجة...';
+        });
+    </script>
+</body>
+</html>
